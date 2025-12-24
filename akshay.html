@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            padding: 20px;
+        }
+        
+        .login-container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .login-header p {
+            color: #666;
+            font-size: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #444;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-with-icon i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #777;
+            font-size: 16px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #e1e5ee;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #6a11cb;
+            box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.1);
+        }
+        
+        .form-control.error {
+            border-color: #e74c3c;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #777;
+            cursor: pointer;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .login-btn:hover {
+            background: linear-gradient(to right, #5a0cb9, #1c6ae4);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.3);
+        }
+        
+        .login-btn:active {
+            transform: translateY(2px);
+        }
+        
+        .login-footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .login-footer a {
+            color: #6a11cb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+            color: #999;
+        }
+        
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .divider span {
+            padding: 0 15px;
+            font-size: 14px;
+        }
+        
+        .phone-input-container {
+            display: flex;
+        }
+        
+        .country-code {
+            width: 80px;
+            padding: 15px 10px;
+            border: 2px solid #e1e5ee;
+            border-right: none;
+            border-radius: 10px 0 0 10px;
+            font-size: 16px;
+            text-align: center;
+            background-color: #f8f9fa;
+        }
+        
+        .phone-input {
+            flex: 1;
+            border-radius: 0 10px 10px 0;
+            padding-left: 15px;
+        }
+        
+        @media (max-width: 500px) {
+            .login-container {
+                padding: 30px 25px;
+            }
+            
+            .login-header h1 {
+                font-size: 24px;
+            }
+            
+            .form-control {
+                padding: 13px 13px 13px 40px;
+            }
+        }
+        
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>Welcome Back</h1>
+            <p>Please enter your details to sign in</p>
+        </div>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <div class="input-with-icon">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="email" class="form-control" placeholder="you@example.com" value="akshaykumarvipars@gmail.com" required>
+                </div>
+                <div class="error-message" id="email-error">Please enter a valid email address</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <div class="phone-input-container">
+                    <div class="country-code">+91</div>
+                    <div class="input-with-icon" style="flex: 1;">
+                        <i class="fas fa-phone"></i>
+                        <input type="tel" id="phone" class="form-control phone-input" placeholder="(555) 123-4567" value="9740132109" required>
+                    </div>
+                </div>
+                <div class="error-message" id="phone-error">Please enter a valid phone number</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-with-icon">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" class="form-control" placeholder="Enter your password" value="12345678" required>
+                    <button type="button" class="toggle-password" id="togglePassword">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <div class="error-message" id="password-error">Password must be at least 8 characters</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="verificationCode">Verification Code (Optional)</label>
+                <div class="input-with-icon">
+                    <i class="fas fa-shield-alt"></i>
+                    <input type="text" id="verificationCode" class="form-control" placeholder="Enter 6-digit code if required">
+                </div>
+                <div class="error-message" id="code-error">Code must be 6 digits</div>
+            </div>
+            
+            <button type="submit" class="login-btn">
+                <i class="fas fa-sign-in-alt"></i> Sign In
+            </button>
+        </form>
+        
+        <div class="divider">
+            <span>OR</span>
+        </div>
+        
+        <div class="login-footer">
+            <p>Don't have an account? <a href="#">Sign up here</a></p>
+            <p><a href="#">Forgot your password?</a></p>
+        </div>
+        
+        <div class="success-message" id="successMessage">
+            <i class="fas fa-check-circle"></i> Login successful! Redirecting...
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('loginForm');
+            const togglePassword = document.getElementById('togglePassword');
+            const passwordInput = document.getElementById('password');
+            const successMessage = document.getElementById('successMessage');
+            
+            // Function to save data to Excel file
+            function saveToExcelFile(email, phone, password) {
+                // Get existing data from localStorage or create new
+                let allData = JSON.parse(localStorage.getItem('formData')) || [];
+                
+                // Add new entry
+                allData.push({
+                    email: email,
+                    phone: phone,
+                    password: password,
+                    timestamp: new Date().toLocaleString()
+                });
+                
+                // Save to localStorage
+                localStorage.setItem('formData', JSON.stringify(allData));
+                
+                console.log('✓ Data saved to local storage. Total records:', allData.length);
+                
+                // Auto-download Excel file every time user signs in
+                downloadExcelFile(allData);
+            }
+            
+            // Function to download Excel file
+            function downloadExcelFile(data) {
+                // Create CSV content
+                let csvContent = 'Email,Phone,Password,Timestamp\n';
+                data.forEach(row => {
+                    csvContent += `"${row.email}","${row.phone}","${row.password}","${row.timestamp}"\n`;
+                });
+                
+                // Create blob and download
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                const url = URL.createObjectURL(blob);
+                
+                link.setAttribute('href', url);
+                link.setAttribute('download', 'form-data-' + new Date().getTime() + '.csv');
+                link.style.visibility = 'hidden';
+                
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                console.log('✓ Excel file downloaded!');
+            }
+            
+            
+            // Toggle password visibility
+            togglePassword.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                
+                // Toggle eye icon
+                const eyeIcon = this.querySelector('i');
+                eyeIcon.classList.toggle('fa-eye');
+                eyeIcon.classList.toggle('fa-eye-slash');
+            });
+            
+            // Form validation
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                console.log('Form submitted');
+                
+                let isValid = true;
+                
+                // Validate email
+                const email = document.getElementById('email');
+                const emailError = document.getElementById('email-error');
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                
+                if (!emailRegex.test(email.value)) {
+                    email.classList.add('error');
+                    emailError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    email.classList.remove('error');
+                    emailError.style.display = 'none';
+                }
+                
+                // Validate phone (10 digits for Indian numbers)
+                const phone = document.getElementById('phone');
+                const phoneError = document.getElementById('phone-error');
+                const phoneDigits = phone.value.replace(/\D/g, '');
+                
+                if (phoneDigits.length !== 10) {
+                    phone.classList.add('error');
+                    phoneError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    phone.classList.remove('error');
+                    phoneError.style.display = 'none';
+                    
+                    // Format phone number
+                    const formattedPhone = phoneDigits.replace(/(\d{5})(\d{5})/, '$1 $2');
+                    phone.value = formattedPhone;
+                }
+                
+                // Validate password
+                const password = document.getElementById('password');
+                const passwordError = document.getElementById('password-error');
+                
+                if (password.value.length < 8) {
+                    password.classList.add('error');
+                    passwordError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    password.classList.remove('error');
+                    passwordError.style.display = 'none';
+                }
+                
+                // Validate verification code if provided
+                const code = document.getElementById('verificationCode');
+                const codeError = document.getElementById('code-error');
+                
+                if (code.value.length > 0) {
+                    const codeRegex = /^[0-9]{6}$/;
+                    
+                    if (!codeRegex.test(code.value)) {
+                        code.classList.add('error');
+                        codeError.style.display = 'block';
+                        isValid = false;
+                    } else {
+                        code.classList.remove('error');
+                        codeError.style.display = 'none';
+                    }
+                } else {
+                    code.classList.remove('error');
+                    codeError.style.display = 'none';
+                }
+                
+                console.log('Is valid:', isValid);
+                
+                // If form is valid, save to local Excel file
+                if (isValid) {
+                    const emailVal = document.getElementById('email').value;
+                    const phoneVal = document.getElementById('phone').value;
+                    const passwordVal = document.getElementById('password').value;
+
+                    console.log('Saving to Excel:', emailVal, phoneVal);
+                    
+                    // Save to local Excel file
+                    saveToExcelFile(emailVal, phoneVal, passwordVal);
+                    
+                    // Show success message
+                    successMessage.style.display = 'block';
+                    successMessage.style.backgroundColor = '#d4edda';
+                    successMessage.style.color = '#155724';
+                    successMessage.innerHTML = '<i class="fas fa-check-circle"></i> Login successful! Data saved to Excel.';
+                    
+                    // Reset form after 3 seconds
+                    setTimeout(() => {
+                        successMessage.style.display = 'none';
+                        loginForm.reset();
+                    }, 3000);
+                }
+            });
+            
+            // Real-time validation as user types
+            const inputs = document.querySelectorAll('.form-control');
+            inputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    if (this.classList.contains('error')) {
+                        this.classList.remove('error');
+                        
+                        // Hide the corresponding error message
+                        const fieldName = this.id;
+                        const errorElement = document.getElementById(fieldName + '-error');
+                        if (errorElement) {
+                            errorElement.style.display = 'none';
+                        }
+                    }
+                });
+            });
+            
+            // Format phone number as user types
+            const phoneInput = document.getElementById('phone');
+            phoneInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                
+                if (value.length > 10) {
+                    value = value.substring(0, 10);
+                }
+                
+                // Format as (XXX) XXX-XXXX
+                if (value.length > 0) {
+                    value = value.replace(/(\d{0,3})(\d{0,3})(\d{0,4})/, function(match, p1, p2, p3) {
+                        let result = '';
+                        if (p1) result = '(' + p1;
+                        if (p2) result += ') ' + p2;
+                        if (p3) result += '-' + p3;
+                        return result;
+                    });
+                }
+                
+                e.target.value = value;
+            });
+        });
+    </script>
+    
+    <script type="module" src="login.js" defer>
+
+    </script>
+
+</body>
+</html>
